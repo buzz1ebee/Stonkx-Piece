@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sea-deep: #0A0D14;
+  --color-sea-shallow: #1c202a;
+  --color-parchment-light: #F5EEDC;
+  --color-parchment-dark: #E8DAB2;
+  --color-ink-brown: #4A2E2C;
+  --color-gold-coin: #FFD700;
+  --color-ocean-blue: #3B82F6;
+  --color-bull-green: #10B981;
+  --color-bear-red: #EF4444;
+  --color-neutral-gray: #9CA3AF;
+
+  --font-family-sans: 'Inter', sans-serif;
+  --font-family-serif: 'Playfair Display', serif;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html {
+  font-family: var(--font-family-sans);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* Light Mode Vignette */
+html:not(.dark) #root::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, rgba(74, 46, 44, 0.05) 0%, rgba(245, 238, 220, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Dark Mode Vignette */
+html.dark #root::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, rgba(232, 218, 178, 0.1) 0%, rgba(10, 13, 20, 0) 60%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.rope-border {
+  height: 6px;
+  background-color: #A07855;
+  background-image: repeating-linear-gradient(-45deg, transparent, transparent 3px, #4A2E2C 3px, #4A2E2C 6px);
+}
+
+.bottom-nav-rope {
+  height: 4px;
+  background-color: #A07855;
+  background-image: repeating-linear-gradient(-45deg, transparent, transparent 2px, #4A2E2C 2px, #4A2E2C 4px);
+}
+
+.card-parchment {
+  background-color: #F5EEDC;
+  position: relative;
+  overflow: hidden;
+}
+
+.dark .card-parchment {
+  background-color: #1c202a;
+}
+
+.card-parchment::before {
+  content: 'WANTED';
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: rgba(74, 46, 44, 0.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .card-parchment::before {
+  color: rgba(245, 238, 220, 0.03);
+}
+
+/* Custom utility classes for colors */
+.bg-sea-deep {
+  background-color: var(--color-sea-deep);
+}
+
+.bg-sea-shallow {
+  background-color: var(--color-sea-shallow);
+}
+
+.bg-parchment-light {
+  background-color: var(--color-parchment-light);
+}
+
+.bg-parchment-dark {
+  background-color: var(--color-parchment-dark);
+}
+
+.bg-ink-brown {
+  background-color: var(--color-ink-brown);
+}
+
+.bg-gold-coin {
+  background-color: var(--color-gold-coin);
+}
+
+.bg-ocean-blue {
+  background-color: var(--color-ocean-blue);
+}
+
+.bg-bull-green {
+  background-color: var(--color-bull-green);
+}
+
+.bg-bear-red {
+  background-color: var(--color-bear-red);
+}
+
+.bg-neutral-gray {
+  background-color: var(--color-neutral-gray);
+}
+
+.text-sea-deep {
+  color: var(--color-sea-deep);
+}
+
+.text-sea-shallow {
+  color: var(--color-sea-shallow);
+}
+
+.text-parchment-light {
+  color: var(--color-parchment-light);
+}
+
+.text-parchment-dark {
+  color: var(--color-parchment-dark);
+}
+
+.text-ink-brown {
+  color: var(--color-ink-brown);
+}
+
+.text-gold-coin {
+  color: var(--color-gold-coin);
+}
+
+.text-ocean-blue {
+  color: var(--color-ocean-blue);
+}
+
+.text-bull-green {
+  color: var(--color-bull-green);
+}
+
+.text-bear-red {
+  color: var(--color-bear-red);
+}
+
+.text-neutral-gray {
+  color: var(--color-neutral-gray);
+}
+
+.border-sea-deep {
+  border-color: var(--color-sea-deep);
+}
+
+.border-sea-shallow {
+  border-color: var(--color-sea-shallow);
+}
+
+.border-parchment-light {
+  border-color: var(--color-parchment-light);
+}
+
+.border-parchment-dark {
+  border-color: var(--color-parchment-dark);
+}
+
+.border-ink-brown {
+  border-color: var(--color-ink-brown);
+}
+
+.border-gold-coin {
+  border-color: var(--color-gold-coin);
+}
+
+.border-ocean-blue {
+  border-color: var(--color-ocean-blue);
+}
+
+.border-bull-green {
+  border-color: var(--color-bull-green);
+}
+
+.border-bear-red {
+  border-color: var(--color-bear-red);
+}
+
+.border-neutral-gray {
+  border-color: var(--color-neutral-gray);
+}
+
+/* Dark mode variants */
+.dark\:bg-sea-deep:is(.dark *) {
+  background-color: var(--color-sea-deep);
+}
+
+.dark\:bg-sea-shallow:is(.dark *) {
+  background-color: var(--color-sea-shallow);
+}
+
+.dark\:bg-parchment-light:is(.dark *) {
+  background-color: var(--color-parchment-light);
+}
+
+.dark\:text-parchment-light:is(.dark *) {
+  color: var(--color-parchment-light);
+}
+
+.dark\:text-parchment-dark:is(.dark *) {
+  color: var(--color-parchment-dark);
+}
+
+.dark\:border-sea-shallow:is(.dark *) {
+  border-color: var(--color-sea-shallow);
+}
+
+/* Font classes */
+.font-serif {
+  font-family: var(--font-family-serif);
+}
+
+.font-sans {
+  font-family: var(--font-family-sans);
+}
