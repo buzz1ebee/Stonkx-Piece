@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { GamePhase } from '../types';
 import type { Stonk, Portfolio } from '../types';
 import { POPULAR_STONK_IDS } from '../constants';
-import { SearchIcon, ArrowUpIcon, ArrowDownIcon, BountySilhouetteIcon } from './icons';
+import { SearchIcon, ArrowUpIcon, ArrowDownIcon, BountySilhouetteIcon, HeartIcon } from './icons';
 import StonkDetailModal from './StonkDetailModal';
 
 interface MarketViewProps {
@@ -11,17 +11,22 @@ interface MarketViewProps {
   onTrade: (stonkId: string, shares: number, type: 'BUY' | 'SELL') => void;
   formatCurrency: (value: number) => React.ReactNode;
   gamePhase: GamePhase;
+  favorites: string[];
+  onToggleFavorite: (id: string) => void;
 }
 
 type SortKey = 'name' | 'price' | 'changePercent';
 type SortOrder = 'asc' | 'desc';
 
 
-const StonkCard: React.FC<{
-    stonk: Stonk;
+export const StonkCard: React.FC<{
     formatCurrency: (value: number) => React.ReactNode;
     onClick: () => void;
-}> = ({ stonk, formatCurrency, onClick }) => {
+    stonk: Stonk;
+    isFavorite: boolean;
+    onToggleFavorite: (e: React.MouseEvent) => void;
+    sharesOwned?: number;
+}> = ({ stonk, formatCurrency, onClick, isFavorite, onToggleFavorite, sharesOwned }) => {
     
     return (
         <div 
@@ -29,13 +34,26 @@ const StonkCard: React.FC<{
             className="card-parchment p-3 rounded-lg border-2 border-ink-brown/20 dark:border-parchment-light/20 cursor-pointer transition-all duration-300 shadow-parchment dark:shadow-none hover:shadow-parchment-lg hover:border-ink-brown/40 hover:-translate-y-1 dark:hover:border-parchment-light/40"
         >
             <div className="flex items-center w-full space-x-3 relative z-10">
-                <div className="w-16 h-16 rounded-full flex-shrink-0 bg-parchment-dark dark:bg-sea-deep border-4 border-ink-brown/80 dark:border-parchment-light/80 flex items-center justify-center shadow-inner">
+                <div className="w-16 h-16 rounded-full flex-shrink-0 bg-parchment-dark dark:bg-sea-deep border-4 border-ink-brown/80 dark:border-parchment-light/80 flex items-center justify-center shadow-inner relative">
                   <BountySilhouetteIcon className="w-10 h-10 text-ink-brown/70 dark:text-parchment-light/70" />
+                  {sharesOwned && sharesOwned > 0 && (
+                      <div className="absolute -top-1 -right-1 bg-ocean-blue text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-parchment-light shadow-sm z-30">
+                          x{sharesOwned}
+                      </div>
+                  )}
                 </div>
                 
                 <div className="flex-1 min-w-0">
                     <div className="font-serif font-bold text-ink-brown dark:text-parchment-light text-xl leading-tight truncate">{stonk.name}</div>
-                    <div className="text-xs font-sans text-white bg-ocean-blue px-2 py-0.5 rounded-full inline-block mt-1">{stonk.id}</div>
+                    <div className="flex items-center space-x-2 mt-1">
+                        <div className="text-xs font-sans text-white bg-ocean-blue px-2 py-0.5 rounded-full inline-block">{stonk.id}</div>
+                        <button 
+                            onClick={onToggleFavorite}
+                            className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors z-20 group"
+                        >
+                             <HeartIcon className={`w-5 h-5 transition-colors ${isFavorite ? 'text-bear-red fill-current' : 'text-neutral-gray group-hover:text-bear-red'}`} filled={isFavorite} />
+                        </button>
+                    </div>
                 </div>
 
                 <div className="text-right flex-shrink-0">
@@ -50,10 +68,10 @@ const StonkCard: React.FC<{
     );
 };
 
-const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, formatCurrency, gamePhase }) => {
+const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, formatCurrency, gamePhase, favorites, onToggleFavorite }) => {
   const [selectedStonkForDetails, setSelectedStonkForDetails] = useState<Stonk | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'popular' | 'all'>('popular');
+  const [activeTab, setActiveTab] = useState<'popular' | 'all' | 'favorites'>('popular');
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
 
@@ -77,6 +95,8 @@ const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, for
     if (activeTab === 'popular') {
         const popularSet = new Set(POPULAR_STONK_IDS);
         filteredStonks = stonks.filter(s => popularSet.has(s.id));
+    } else if (activeTab === 'favorites') {
+        filteredStonks = stonks.filter(s => favorites.includes(s.id));
     }
 
     if (searchTerm) {
@@ -99,7 +119,7 @@ const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, for
     }
 
     return sortedStonks;
-  }, [stonks, activeTab, searchTerm, sortKey, sortOrder]);
+  }, [stonks, activeTab, searchTerm, sortKey, sortOrder, favorites]);
 
   const SortButton: React.FC<{ label: string; currentSortKey: SortKey }> = ({ label, currentSortKey }) => {
     const isActive = sortKey === currentSortKey;
@@ -139,9 +159,12 @@ const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, for
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="p-1 bg-parchment-dark dark:bg-sea-deep rounded-lg flex space-x-1 shadow-inner border-2 border-ink-brown/10 dark:border-parchment-light/10">
-                <button onClick={() => setActiveTab('popular')} className={`px-4 py-1 text-sm font-semibold rounded-md flex-1 transition-colors ${activeTab === 'popular' ? 'bg-ocean-blue text-white shadow-md' : 'hover:bg-parchment-light/50 dark:hover:bg-sea-shallow'}`}>Popular</button>
-                <button onClick={() => setActiveTab('all')} className={`px-4 py-1 text-sm font-semibold rounded-md flex-1 transition-colors ${activeTab === 'all' ? 'bg-ocean-blue text-white shadow-md' : 'hover:bg-parchment-light/50 dark:hover:bg-sea-shallow'}`}>All</button>
+            <div className="p-1 bg-parchment-dark dark:bg-sea-deep rounded-lg flex space-x-1 shadow-inner border-2 border-ink-brown/10 dark:border-parchment-light/10 overflow-x-auto">
+                <button onClick={() => setActiveTab('popular')} className={`px-3 py-1 text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${activeTab === 'popular' ? 'bg-ocean-blue text-white shadow-md' : 'hover:bg-parchment-light/50 dark:hover:bg-sea-shallow text-ink-brown dark:text-parchment-light'}`}>Popular</button>
+                <button onClick={() => setActiveTab('all')} className={`px-3 py-1 text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${activeTab === 'all' ? 'bg-ocean-blue text-white shadow-md' : 'hover:bg-parchment-light/50 dark:hover:bg-sea-shallow text-ink-brown dark:text-parchment-light'}`}>All</button>
+                <button onClick={() => setActiveTab('favorites')} className={`px-3 py-1 text-sm font-semibold rounded-md transition-colors whitespace-nowrap flex items-center ${activeTab === 'favorites' ? 'bg-ocean-blue text-white shadow-md' : 'hover:bg-parchment-light/50 dark:hover:bg-sea-shallow text-ink-brown dark:text-parchment-light'}`}>
+                    Favorites <HeartIcon className={`w-3 h-3 ml-1 ${activeTab === 'favorites' ? 'text-white' : 'text-bear-red'}`} filled={true} />
+                </button>
             </div>
             <div className="flex items-center space-x-2">
                 <span className="text-xs text-ink-brown/70 dark:text-parchment-light/70 font-semibold">Sort by:</span>
@@ -153,14 +176,23 @@ const MarketView: React.FC<MarketViewProps> = ({ stonks, portfolio, onTrade, for
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {displayedStonks.length > 0 ? displayedStonks.map(stonk => (
-          <StonkCard 
-            key={stonk.id} 
-            stonk={stonk} 
-            formatCurrency={formatCurrency} 
-            onClick={() => handleShowDetails(stonk)}
-          />
-        )) : (
+        {displayedStonks.length > 0 ? displayedStonks.map(stonk => {
+             const holding = portfolio.holdings.find(h => h.stonkId === stonk.id);
+             return (
+              <StonkCard 
+                key={stonk.id} 
+                stonk={stonk} 
+                formatCurrency={formatCurrency} 
+                onClick={() => handleShowDetails(stonk)}
+                isFavorite={favorites.includes(stonk.id)}
+                onToggleFavorite={(e) => {
+                    e.stopPropagation();
+                    onToggleFavorite(stonk.id);
+                }}
+                sharesOwned={holding ? holding.shares : 0}
+              />
+            );
+        }) : (
             <div className="text-center py-8 text-ink-brown/70 dark:text-parchment-light/70 bg-sea-shallow/30 rounded-lg lg:col-span-2">
                 No characters found.
             </div>

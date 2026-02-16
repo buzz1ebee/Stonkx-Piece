@@ -6,7 +6,7 @@ import { CollectionIcon, ChartBarIcon, TrendingUpIcon, BountyIcon, CoinLogoIcon,
 import PortfolioView from './components/PortfolioView';
 import MarketView from './components/MarketView';
 import CommunityView from './components/CommunityView';
-import BountiesView from './components/BountiesView';
+import LogbookView from './components/LogbookView';
 import WelcomeScreen from './components/WelcomeScreen';
 import { generateChapterSummary, generateMarketSentimentReport } from './services/geminiService';
 
@@ -85,13 +85,37 @@ const App: React.FC = () => {
             return false;
         }
     });
-     const [hasVoted, setHasVoted] = useState(() => {
+    const [hasVoted, setHasVoted] = useState(() => {
         try {
             return localStorage.getItem('hasVoted') === 'true';
         } catch {
             return false;
         }
     });
+
+    // Favorites State
+    const [favorites, setFavorites] = useState<string[]>(() => {
+        try {
+            const saved = localStorage.getItem('favorites');
+            return saved ? JSON.parse(saved) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    useEffect(() => {
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+    }, [favorites]);
+
+    const handleToggleFavorite = (stonkId: string) => {
+        setFavorites(prev => {
+            if (prev.includes(stonkId)) {
+                return prev.filter(id => id !== stonkId);
+            } else {
+                return [...prev, stonkId];
+            }
+        });
+    };
 
     // --- Effects for Gamification ---
     useEffect(() => {
@@ -297,20 +321,27 @@ const App: React.FC = () => {
     const renderView = () => {
         switch (view) {
             case AppView.PORTFOLIO:
-                return <PortfolioView 
-                            portfolio={portfolio} 
-                            stonks={stonks} 
-                            totalAssets={totalAssets} 
-                            formatCurrency={formatCurrency} 
+                // Renamed route to Logbook, using LogbookView which includes bounties
+                return <LogbookView 
+                            bounties={bountiesForDisplay}
+                            onClaim={handleClaimBounty}
+                            dailyBonusStatus={dailyBonusStatus}
+                            onClaimDailyBonus={handleClaimBonus}
+                            dailyBonusAmount={DAILY_LOGIN_BONUS}
+                            formatCurrency={formatCurrency}
+                            stonks={stonks}
+                            portfolio={portfolio}
+                            favorites={favorites}
+                            onToggleFavorite={handleToggleFavorite}
                             onTrade={handleTrade}
-                            lastTradedStonkId={lastTradedStonkId}
-                            theme={theme}
-                            toggleTheme={toggleTheme}
+                            gamePhase={gamePhase}
                         />;
             case AppView.MARKET:
                 return <MarketView 
                             stonks={stonks} 
                             portfolio={portfolio}
+                            favorites={favorites}
+                            onToggleFavorite={handleToggleFavorite}
                             onTrade={handleTrade}
                             formatCurrency={formatCurrency} 
                             gamePhase={gamePhase} 
@@ -328,18 +359,13 @@ const App: React.FC = () => {
                             marketSentimentReport={marketSentimentReport}
                             previousChapterVotingResults={previousChapterVotingResults}
                         />;
-            case AppView.REWARDS:
-                return <BountiesView 
-                            bounties={bountiesForDisplay} 
-                            onClaim={handleClaimBounty}
-                            dailyBonusStatus={dailyBonusStatus}
-                            onClaimDailyBonus={handleClaimBonus}
-                            dailyBonusAmount={DAILY_LOGIN_BONUS}
-                        />;
+
             default:
                  return <MarketView 
                             stonks={stonks} 
                             portfolio={portfolio}
+                            favorites={favorites}
+                            onToggleFavorite={handleToggleFavorite}
                             onTrade={handleTrade}
                             formatCurrency={formatCurrency} 
                             gamePhase={gamePhase} 
@@ -350,8 +376,8 @@ const App: React.FC = () => {
     const navItems = [
         { id: AppView.MARKET, label: 'Market', icon: ChartBarIcon },
         { id: AppView.COMMUNITY, label: 'Community', icon: TrendingUpIcon },
-        { id: AppView.REWARDS, label: 'Bounties', icon: BountyIcon },
-        { id: AppView.PORTFOLIO, label: 'Logbook', icon: CollectionIcon },
+        // Expanded 'Logbook' to include Bounties/Rewards functionality
+        { id: AppView.PORTFOLIO, label: 'Logbook', icon: CollectionIcon, hasNotification: hasClaimableRewards },
     ];
 
     if (!hasEntered) {
@@ -401,7 +427,7 @@ const App: React.FC = () => {
                         >
                             <div className="relative">
                                 <item.icon className="w-7 h-7" />
-                                {item.id === AppView.REWARDS && hasClaimableRewards && (
+                                {item.id === AppView.PORTFOLIO && hasClaimableRewards && (
                                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-bear-red rounded-full border-2 border-parchment-light dark:border-sea-deep"></div>
                                 )}
                             </div>

@@ -2,7 +2,15 @@ import { GoogleGenAI, Type } from "@google/genai";
 
 // FIX: Per coding guidelines, initialize GoogleGenAI directly with the API key
 // from environment variables. Fallbacks and checks for the key are not needed.
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+let ai: GoogleGenAI | null = null;
+
+const getAI = () => {
+    if (!ai) {
+        const apiKey = process.env.API_KEY || "dummy_key"; // Prevent crash on init
+        ai = new GoogleGenAI({ apiKey });
+    }
+    return ai;
+};
 
 export const generateAnalystReport = async (characterName: string): Promise<string> => {
   try {
@@ -13,7 +21,7 @@ export const generateAnalystReport = async (characterName: string): Promise<stri
       Keep it under 100 words and format it as a single paragraph. Be creative and engaging.
     `;
 
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
     });
@@ -40,7 +48,7 @@ export const generateChapterSummary = async (characterNames: string[]): Promise<
       Do not invent new characters.
     `;
 
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
         config: {
@@ -87,7 +95,7 @@ export const generateMarketSentimentReport = async (votingResults: { stonkName: 
       Keep it under 75 words.
       `;
 
-      const response = await ai.models.generateContent({
+      const response = await getAI().models.generateContent({
           model: 'gemini-2.5-flash',
           contents: prompt,
       });
