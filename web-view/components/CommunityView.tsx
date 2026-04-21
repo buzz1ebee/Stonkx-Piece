@@ -47,7 +47,7 @@ const CommunityView: React.FC<CommunityViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-        <h1 className="text-3xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-4">Community Hub</h1>
+        <h1 className="text-2xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-3">Community Hub</h1>
        <div className="text-ink-brown dark:text-parchment-light">
             <p className="text-sm opacity-80 font-sans">Read the latest events and vote to influence the market.</p>
         </div>
@@ -55,12 +55,12 @@ const CommunityView: React.FC<CommunityViewProps> = ({
       <ChapterSummary summary={currentChapterSummary} isLoading={isCommunityLoading} />
 
       <div>
-        <h3 className="text-2xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Live Voting</h3>
+        <h3 className="text-xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Live Voting</h3>
         <div className="p-4 bg-parchment-light dark:bg-sea-shallow rounded-lg shadow-parchment dark:shadow-none border-2 border-ink-brown/20 dark:border-parchment-light/20 space-y-4">
-            <p className="text-sm text-ink-brown/80 dark:text-parchment-light/80">Influence the market! Your votes will impact prices during the next settlement.</p>
+            <p className="text-sm text-ink-brown dark:text-parchment-light">Influence the market! Your votes will impact prices during the next settlement.</p>
             <div className="space-y-3">
             {isCommunityLoading ? (
-                 <div className="text-center text-ink-brown/70 dark:text-parchment-light/70 p-4">Loading characters for voting...</div>
+                 <div className="text-center text-ink-brown dark:text-parchment-light p-4">Loading characters for voting...</div>
             ) : charactersForVoting.length > 0 ? (
                 charactersForVoting.map(stonk => (
                     <div key={stonk.id} className="p-3 bg-parchment-dark dark:bg-sea-deep rounded-lg shadow-inner border border-ink-brown/10 dark:border-parchment-light/10">
@@ -98,7 +98,7 @@ const CommunityView: React.FC<CommunityViewProps> = ({
                     </div>
                 ))
             ) : (
-                <div className="text-center text-ink-brown/70 dark:text-parchment-light/70 p-4">No characters were featured for voting in this chapter.</div>
+                <div className="text-center text-ink-brown dark:text-parchment-light p-4">No characters were featured for voting in this chapter.</div>
             )}
             </div>
             <button 
@@ -113,13 +113,13 @@ const CommunityView: React.FC<CommunityViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
-            <h3 className="text-2xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Previous Chapter Sentiment</h3>
-            <div className="p-4 bg-parchment-light dark:bg-sea-shallow rounded-lg shadow-parchment dark:shadow-none border-2 border-ink-brown/20 dark:border-parchment-light/20 min-h-[150px]">
-                <p className="text-sm text-ink-brown/90 dark:text-parchment-light/90 italic">"{marketSentimentReport}"</p>
+            <h3 className="text-xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Previous Chapter Sentiment</h3>
+            <div className="p-3 bg-parchment-light dark:bg-sea-shallow rounded-lg shadow-parchment dark:shadow-none border-2 border-ink-brown/20 dark:border-parchment-light/20 min-h-[120px]">
+                <p className="text-sm text-ink-brown dark:text-parchment-light italic">"{marketSentimentReport}"</p>
                 {previousChapterVotingResults.length > 0 && (
                     <div className="mt-4 pt-4 border-t-2 border-dashed border-ink-brown/20 dark:border-parchment-light/20">
                         <h4 className="font-semibold font-serif text-ink-brown dark:text-parchment-light text-sm mb-2">Final Tallies:</h4>
-                        <ul className="text-sm text-ink-brown/80 dark:text-parchment-light/80 space-y-1">
+                        <ul className="text-sm text-ink-brown dark:text-parchment-light space-y-1">
                             {previousChapterVotingResults.map(({ stonk, vote }) => (
                                 <li key={stonk.id} className="flex justify-between">
                                   <span>{stonk.name}</span>
@@ -135,14 +135,14 @@ const CommunityView: React.FC<CommunityViewProps> = ({
         </div>
         
         <div>
-          <h3 className="text-2xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Top Traders</h3>
+          <h3 className="text-xl font-serif font-bold text-ink-brown dark:text-parchment-light mb-2">Top Traders</h3>
           <div className="space-y-2">
             {rankedTraders.slice(0, 3).map((entry, index) => {
               const rank = index + 1;
               const isPositive = entry.growth >= 0;
               return (
-                  <div key={entry.username} className="p-3 bg-parchment-light dark:bg-sea-shallow rounded-lg shadow-parchment dark:shadow-none border-2 border-ink-brown/20 dark:border-parchment-light/20 flex items-center space-x-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-2 shadow-inner text-ink-brown dark:text-parchment-light
+                  <div key={entry.username} className="p-2.5 bg-parchment-light dark:bg-sea-shallow rounded-lg shadow-parchment dark:shadow-none border-2 border-ink-brown/20 dark:border-parchment-light/20 flex items-center space-x-3">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border-2 shadow-inner text-ink-brown dark:text-parchment-light
                       ${rank === 1 ? 'bg-ink-brown text-parchment-light dark:bg-gold-coin dark:text-ink-brown border-ink-brown/30 dark:border-gold-coin/30' : ''}
                       ${rank === 2 ? 'bg-neutral-gray/40 border-ink-brown/30 dark:border-neutral-gray/30' : ''}
                       ${rank === 3 ? 'bg-amber-600/40 border-ink-brown/30 dark:border-amber-600/30' : ''}
@@ -151,7 +151,7 @@ const CommunityView: React.FC<CommunityViewProps> = ({
                   </div>
                   <div className="flex-1">
                       <div className="font-bold font-serif text-ink-brown dark:text-parchment-light">{entry.username}</div>
-                      <div className="text-sm text-ink-brown/80 dark:text-parchment-light/80 font-sans">{formatCurrency(entry.currentValue)}</div>
+                      <div className="text-sm text-ink-brown dark:text-parchment-light font-sans">{formatCurrency(entry.currentValue)}</div>
                   </div>
                   <div className={`text-right font-semibold text-lg ${isPositive ? 'text-bull-green' : 'text-bear-red'}`}>
                       {isPositive ? '+' : ''}{entry.growth.toFixed(2)}%

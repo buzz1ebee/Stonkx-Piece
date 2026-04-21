@@ -135,10 +135,36 @@ const App: React.FC = () => {
 
         const initCommunityData = async () => {
             setIsCommunityLoading(true);
-            const { summary, characters } = await generateChapterSummary(INITIAL_STONKS.map(s => s.name));
-            setCurrentChapterSummary(summary);
-            setCharactersInCurrentChapter(INITIAL_STONKS.filter(s => characters.includes(s.name)));
-            setMarketSentimentReport("The market is buzzing with anticipation for the first votes to be cast!");
+            
+            // MOCK DATA FOR SCREENSHOTS
+            const mockSummary = "The currents of destiny are shifting! The Cross Guild's influence rises as they place bounties on Marines, sending shockwaves through the Grand Line. Meanwhile, the Straw Hat Pirates depart Egghead Island, setting their sights on the legendary land of Elbaf. Ancient secrets are on the verge of being revealed, and the World Government is scrambling to maintain control. The market is volatile, with pirate stocks surging!";
+            
+            const mockCharacters = ['MDL', 'BUG', 'SHA', 'CRO', 'DMI', 'SAK', 'USO']; // Luffy, Buggy, Shanks, Croc, Mihawk, Akainu, Usopp
+            const mockSentiment = "The market is in a frenzy! Cross Guild's aggressive moves have shaken faith in the Marines. Investors are extremely bullish on 'Emperor' stocks, particularly Buggy's guild. Caution is advised for Marine-affiliated assets.";
+            
+            const mockPreviousVotes = [
+                { stonkId: 'BUG', vote: 15 },
+                { stonkId: 'CRO', vote: 8 },
+                { stonkId: 'DMI', vote: 5 },
+                { stonkId: 'SAK', vote: -12 },
+                 { stonkId: 'USO', vote: -3 }
+            ];
+
+            // Set Data
+            setCurrentChapterSummary(mockSummary);
+            
+            const votingChars = stonks.filter(s => mockCharacters.includes(s.id));
+            setCharactersInCurrentChapter(votingChars);
+            
+            setMarketSentimentReport(mockSentiment);
+            
+            const previousResults = mockPreviousVotes.map(r => {
+                const s = stonks.find(st => st.id === r.stonkId);
+                return s ? { stonk: s, vote: r.vote } : null;
+            }).filter((r): r is { stonk: Stonk; vote: number } => r !== null);
+            
+            setPreviousChapterVotingResults(previousResults);
+
             setIsCommunityLoading(false);
         };
 
