@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stonkx Piece — UI Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+/* ── Root tokens ── */
+:root{
+  --bg1:#07090F;--bg2:#0F1320;--bg3:#161C2D;--bg4:#1E2538;
+  --t1:#F0E8D0;--t2:rgba(240,232,208,.62);--t3:rgba(240,232,208,.32);--t4:rgba(240,232,208,.14);
+  --acc:#F5C842;--acc2:#E8A800;--acc-dim:rgba(245,200,66,.13);--acc-glow:rgba(245,200,66,.25);
+  --bull:#22C55E;--bull-dim:rgba(34,197,94,.15);
+  --bear:#F43F5E;--bear-dim:rgba(244,63,94,.15);
+  --brd:rgba(240,232,208,.07);--brd2:rgba(240,232,208,.14);--brd3:rgba(240,232,208,.22);
+  --fp:'JetBrains Mono',monospace;--fh:'Pirata One',cursive;--fb:'Inter',sans-serif;
+  --r:12px;--rpill:999px;
+}
+
+/* ── Page / background scene ── */
+html,body{min-height:100vh;overflow-x:hidden}
+body{
+  background:#04060D;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:32px 16px 80px;
+  font-family:'Inter',sans-serif;
+  position:relative;
+}
+
+/* Night sky */
+.bg-scene{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%, #0A1535 0%, #04060D 60%);
+}
+.moon{
+  position:absolute;top:5%;right:15%;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #FFF8DC, #F5C842 40%, #C8960A 80%);
+  box-shadow:0 0 60px 20px rgba(245,200,66,.15), 0 0 120px 50px rgba(245,200,66,.06);
+  opacity:.85;
+}
+.moon-crater{position:absolute;border-radius:50%;background:rgba(0,0,0,.08)}
+.stars-layer{position:absolute;inset:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) var(--delay,0s) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:var(--op1,.3);transform:scale(1)}100%{opacity:var(--op2,.9);transform:scale(1.4)}}
+
+/* Ocean */
+.ocean{
+  position:absolute;bottom:0;left:0;right:0;height:220px;
+  background:linear-gradient(180deg, transparent 0%, #030810 40%, #020608 100%);
+  overflow:hidden;
+}
+.wave{
+  position:absolute;bottom:0;left:-100%;right:-100%;
+  height:80px;border-radius:50% 50% 0 0 / 40% 40% 0 0;
+  background:rgba(10,30,70,.5);animation:waveroll var(--ws,8s) linear infinite;
+}
+.wave2{height:50px;animation:waveroll var(--ws,12s) linear infinite reverse;bottom:10px;background:rgba(8,20,55,.4)}
+@keyframes waveroll{0%{transform:translateX(0)}100%{transform:translateX(50%)}}
+
+/* Ship silhouette */
+.ship{
+  position:absolute;bottom:60px;left:8%;opacity:.18;
+  filter:drop-shadow(0 0 12px rgba(245,200,66,.2));
+  animation:drift 20s ease-in-out infinite;
+}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+
+/* ── Phone frame ── */
+.stage{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.phone{
+  width:390px;height:800px;
+  background:var(--bg1);border-radius:46px;
+  overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
+  box-shadow:
+    0 0 0 1px rgba(245,200,66,.15),
+    0 0 0 2px rgba(0,0,0,.6),
+    0 0 80px rgba(245,200,66,.08),
+    0 60px 120px rgba(0,0,0,.9);
+  animation:phonefloat 6s ease-in-out infinite;
+}
+@keyframes phonefloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ── Berry symbol ── */
+.berry-sym{font-family:'JetBrains Mono',monospace;font-weight:700;display:inline-flex;align-items:center}
+
+/* ── Ticker tape ── */
+.ticker{
+  flex-shrink:0;height:26px;background:var(--bg2);
+  border-bottom:1px solid var(--brd);overflow:hidden;
+  display:flex;align-items:center;
+}
+.ticker-track{
+  display:flex;gap:20px;white-space:nowrap;
+  animation:scroll 22s linear infinite;padding:0 16px;
+}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick{display:flex;align-items:center;gap:5px;font-family:var(--fp);font-size:9.5px;font-weight:500;color:var(--t3)}
+.tick .tid{color:var(--t4);letter-spacing:.04em}
+.t-up{color:var(--bull)}.t-dn{color:var(--bear)}
+
+/* ── Header ── */
+.hdr{
+  flex-shrink:0;background:rgba(7,9,15,.96);
+  border-bottom:1px solid var(--brd2);
+  padding:0 16px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(16px);position:relative;z-index:20;
+}
+.hdr::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc-dim),transparent);
+}
+.hdr-brand{display:flex;flex-direction:column}
+.hdr-title{font-family:var(--fh);font-size:20px;color:var(--acc);line-height:1;letter-spacing:.04em}
+.hdr-subtitle{font-family:var(--fp);font-size:8px;color:var(--t3);letter-spacing:.1em;margin-top:2px}
+.hdr-bal-group{display:flex;gap:10px;align-items:stretch}
+.hdr-bal{
+  display:flex;flex-direction:column;align-items:flex-end;
+  background:var(--bg3);border:1px solid var(--brd2);border-radius:8px;
+  padding:5px 10px;gap:1px;
+}
+.hdr-bal-lbl{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.hdr-bal-val{font-family:var(--fp);font-size:13px;font-weight:700;color:var(--t1)}
+.hdr-bal.highlight .hdr-bal-val{color:var(--acc)}
+
+/* ── Main scroll ── */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:var(--bg1)}
+.main::-webkit-scrollbar{display:none}
+.main-pad{padding:16px;display:flex;flex-direction:column;gap:14px}
+
+/* ── Bottom nav ── */
+.bnav{
+  flex-shrink:0;height:68px;background:rgba(7,9,15,.97);
+  border-top:1px solid var(--brd2);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 8px;backdrop-filter:blur(16px);
+  position:relative;z-index:20;
+}
+.bnav::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc-dim),transparent);
+}
+.nb{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  flex:1;padding:6px 0;border-radius:12px;background:none;border:none;cursor:pointer;
+  transition:all .15s;position:relative;
+}
+.nb svg{width:22px;height:22px;stroke:var(--t3);transition:stroke .15s;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb .nb-lbl{font-size:9.5px;font-weight:700;color:var(--t3);letter-spacing:.04em;transition:color .15s}
+.nb.active svg{stroke:var(--acc)}
+.nb.active .nb-lbl{color:var(--acc)}
+.nb.active::after{
+  content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  width:20px;height:2px;background:var(--acc);border-radius:var(--rpill);
+}
+.nb-dot{
+  position:absolute;top:5px;right:calc(50% - 16px);
+  width:7px;height:7px;background:var(--bear);border-radius:50%;
+  border:1.5px solid var(--bg1);animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+/* ── Section typography ── */
+.view-title{font-family:var(--fh);font-size:26px;color:var(--t1);letter-spacing:.03em;line-height:1}
+.view-sub{font-size:12px;color:var(--t2);margin-top:5px;line-height:1.5}
+.sec-head{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+
+/* ── Search ── */
+.searchbar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--brd2);border-radius:10px;
+  padding:0 12px;height:40px;transition:border .15s;
+}
+.searchbar:focus-within{border-color:var(--brd3)}
+.searchbar svg{width:14px;height:14px;stroke:var(--t3);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.searchbar input{background:none;border:none;outline:none;font-family:var(--fb);font-size:13px;color:var(--t1);flex:1}
+.searchbar input::placeholder{color:var(--t3)}
+
+/* ── Tabs ── */
+.tabbar{display:flex;gap:3px;background:var(--bg3);border-radius:10px;padding:3px;border:1px solid var(--brd)}
+.tabbar button{
+  flex:1;padding:7px 4px;border-radius:7px;border:none;
+  font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.02em;
+  cursor:pointer;background:none;color:var(--t3);transition:all .15s;
+}
+.tabbar button.on{background:var(--acc);color:#000;box-shadow:0 2px 8px rgba(245,200,66,.3)}
+
+/* ── Stonk Row ── */
+.srow{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 14px;background:var(--bg2);
+  border-radius:var(--r);border:1px solid var(--brd);
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.srow::before{
+  content:'WANTED';position:absolute;right:-8px;top:50%;
+  transform:translateY(-50%) rotate(90deg);
+  font-family:var(--fh);font-size:28px;letter-spacing:.15em;
+  color:rgba(240,232,208,.025);pointer-events:none;white-space:nowrap;
+}
+.srow:hover{border-color:var(--brd3);background:var(--bg3);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.srow:active{transform:translateY(0)}
+
+/* Avatar */
+.avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fp);font-size:11px;font-weight:700;letter-spacing:.02em;
+  position:relative;border:2px solid transparent;
+}
+.avatar-inner{color:rgba(255,255,255,.92);font-size:11px;font-weight:700;letter-spacing:.03em}
+.avatar .av-owned{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--acc);color:#000;
+  font-family:var(--fp);font-size:8px;font-weight:800;
+  padding:1px 4px;border-radius:var(--rpill);border:1.5px solid var(--bg1);white-space:nowrap;
+}
+
+.srow-info{flex:1;min-width:0}
+.srow-name{font-size:13px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow-meta{display:flex;align-items:center;gap:5px;margin-top:3px}
+.srow-id{font-family:var(--fp);font-size:9px;color:var(--t3);letter-spacing:.05em}
+.crew-badge{
+  font-size:8px;font-weight:700;letter-spacing:.03em;padding:1px 5px;
+  border-radius:var(--rpill);border:1px solid;
+}
+
+.srow-spark{flex-shrink:0;width:52px;height:26px}
+.srow-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.srow-price{font-family:var(--fp);font-size:13px;font-weight:700;color:var(--t1)}
+.srow-chg{font-family:var(--fp);font-size:10px;font-weight:600;display:flex;align-items:center;gap:2px}
+.up{color:var(--bull)}.dn{color:var(--bear)}
+
+.fav{background:none;border:none;cursor:pointer;padding:4px;color:var(--t3);transition:color .15s;line-height:0;margin-left:2px}
+.fav.on{color:var(--bear)}
+
+/* ── Detail sheet ── */
+.overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.75);z-index:50;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  animation:fadein .18s ease;
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{
+  background:var(--bg2);border-radius:22px 22px 0 0;
+  border-top:1px solid var(--brd3);
+  max-height:84%;overflow-y:auto;scrollbar-width:none;
+  animation:slideup .22s cubic-bezier(.2,.8,.3,1);
+}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes slideup{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.handle{width:36px;height:4px;background:var(--brd2);border-radius:var(--rpill);margin:10px auto 0}
+.sheet-head{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px 10px;border-bottom:1px solid var(--brd);
+}
+.sheet-pad{padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.close-x{
+  margin-left:auto;width:28px;height:28px;background:var(--bg4);
+  border-radius:50%;border:none;cursor:pointer;color:var(--t2);
+  display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;
+}
+.close-x:hover{background:var(--brd3);color:var(--t1)}
+.close-x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+
+/* Stats */
+.stats-row{display:flex;gap:7px}
+.stat-chip{
+  flex:1;background:var(--bg3);border:1px solid var(--brd);border-radius:9px;
+  padding:8px 10px;display:flex;flex-direction:column;gap:2px;
+}
+.stat-lbl{font-size:8.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.stat-val{font-family:var(--fp);font-size:12px;font-weight:700;color:var(--t1)}
+
+/* Trade */
+.trade-row{display:flex;gap:8px}
+.trade-box{flex:1;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:10px}
+.trade-lbl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+.trade-ctrl{display:flex;align-items:center;gap:6px}
+.adj{
+  width:30px;height:30px;background:var(--bg4);border:1px solid var(--brd2);
+  border-radius:7px;color:var(--t1);font-size:17px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .1s;flex-shrink:0;
+}
+.adj:disabled{opacity:.25;cursor:default}
+.adj:not(:disabled):hover{background:var(--brd2)}
+.adj-count{font-family:var(--fp);font-size:15px;font-weight:700;color:var(--t1);width:26px;text-align:center}
+.exec{
+  flex:1;height:30px;border-radius:7px;border:none;cursor:pointer;
+  font-size:11px;font-weight:800;letter-spacing:.05em;transition:all .15s;
+  font-family:var(--fb);
+}
+.buy-btn{background:var(--bull);color:#fff;box-shadow:0 2px 8px rgba(34,197,94,.3)}
+.sel-btn{background:var(--bear);color:#fff;box-shadow:0 2px 8px rgba(244,63,94,.3)}
+.exec:disabled{opacity:.3;cursor:default;box-shadow:none}
+.exec:not(:disabled):hover{filter:brightness(1.1)}
+
+/* Report */
+.report{
+  background:var(--bg3);border:1px solid var(--brd);border-radius:10px;
+  padding:11px;font-size:11.5px;color:var(--t2);line-height:1.65;
+  max-height:76px;overflow-y:auto;scrollbar-width:none;font-style:italic;
+}
+.report::-webkit-scrollbar{display:none}
+.report-head{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+
+/* ── Community ── */
+.vote-card{
+  background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);
+  padding:12px;margin-bottom:7px;
+}
+.vote-char{
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+}
+.vote-char-name{font-size:13px;font-weight:700;color:var(--t1)}
+.vote-char-crew{font-size:9px;color:var(--t3);letter-spacing:.04em;margin-top:2px;font-family:var(--fp);text-transform:uppercase}
+.vote-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.vopt{
+  padding:8px 4px;border-radius:9px;border:1.5px solid var(--brd);
+  background:var(--bg3);cursor:pointer;transition:all .15s;text-align:center;
+}
+.vopt .vl{font-size:9.5px;font-weight:700;letter-spacing:.03em;color:var(--t2)}
+.vopt .vv{font-family:var(--fp);font-size:12px;font-weight:700;color:var(--t1);margin-top:1px}
+.vopt.bear-s{background:var(--bear);border-color:var(--bear)}.vopt.bear-s .vl,.vopt.bear-s .vv{color:#fff}
+.vopt.bull-s{background:var(--bull);border-color:var(--bull)}.vopt.bull-s .vl,.vopt.bull-s .vv{color:#fff}
+.vopt.neu-s{background:var(--bg4);border-color:var(--brd2)}
+
+.chapter-card{
+  background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  border:1px solid var(--brd2);border-radius:var(--r);padding:14px;
+  position:relative;overflow:hidden;
+}
+.chapter-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;
+  border-radius:50%;background:var(--acc-dim);filter:blur(30px);pointer-events:none;
+}
+.chapter-label{font-family:var(--fh);font-size:11px;color:var(--acc);letter-spacing:.06em;margin-bottom:7px}
+.chapter-text{font-size:12px;color:var(--t1);line-height:1.65}
+
+.leader-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:6px;
+  transition:border .15s;
+}
+.leader-row:hover{border-color:var(--brd2)}
+.rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.r1{background:var(--acc);color:#000}.r2{background:#A8A9AD;color:#111}.r3{background:#9C6B3C;color:#fff}.rn{background:var(--bg4);color:var(--t2)}
+.leader-name{flex:1;font-size:13px;font-weight:700;color:var(--t1)}
+.leader-sub{font-size:10px;color:var(--t2);font-family:var(--fp);margin-top:1px}
+.leader-pct{font-family:var(--fp);font-size:13px;font-weight:700}
+
+/* ── Logbook ── */
+.portfolio-banner{
+  background:linear-gradient(135deg,rgba(245,200,66,.1),rgba(245,200,66,.04));
+  border:1px solid rgba(245,200,66,.2);border-radius:var(--r);padding:14px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.pb-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.pb-val{font-family:var(--fp);font-size:22px;font-weight:700;color:var(--t1)}
+
+.hold-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:6px;
+  cursor:pointer;transition:all .15s;
+}
+.hold-row:hover{border-color:var(--brd2);transform:translateX(2px)}
+.hold-shares{background:var(--acc-dim);color:var(--acc);font-family:var(--fp);font-size:9px;font-weight:800;padding:2px 6px;border-radius:var(--rpill)}
+
+.bounty-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:6px;
+  transition:all .15s;
+}
+.bounty-row.claimable{border-color:rgba(245,200,66,.3);background:var(--acc-dim)}
+.bounty-title{font-size:12px;font-weight:700;color:var(--t1)}
+.bounty-desc{font-size:10px;color:var(--t2);margin-top:1px}
+.claim-btn{
+  background:var(--acc);color:#000;font-size:9.5px;font-weight:800;
+  padding:5px 10px;border-radius:var(--rpill);border:none;cursor:pointer;
+  letter-spacing:.03em;white-space:nowrap;flex-shrink:0;font-family:var(--fb);
+  transition:all .15s;
+}
+.claim-btn:hover{background:var(--acc2);transform:scale(1.05)}
+.bounty-reward{font-family:var(--fp);font-size:11px;font-weight:700;color:var(--t3);margin-left:auto;flex-shrink:0}
+.bounty-done{font-size:10px;font-weight:700;color:var(--bull);margin-left:auto;flex-shrink:0}
+
+.bounty-icon{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:var(--bg3);border:1px solid var(--brd);
+}
+
+/* ── Welcome ── */
+.welcome{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;gap:16px;background:var(--bg1);position:relative;overflow:hidden;
+}
+.welcome::before{
+  content:'';position:absolute;top:-100px;left:-100px;right:-100px;bottom:-100px;
+  background:radial-gradient(circle at 50% 30%, rgba(245,200,66,.06) 0%, transparent 60%);
+  pointer-events:none;
+}
+.w-jolly{font-size:56px;animation:bobble 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(245,200,66,.4))}
+@keyframes bobble{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.w-title{font-family:var(--fh);font-size:28px;color:var(--acc);text-align:center;letter-spacing:.05em;line-height:1.15;text-shadow:0 0 30px rgba(245,200,66,.4)}
+.w-sub{font-size:13px;color:var(--t2);text-align:center;line-height:1.65;max-width:280px}
+.w-stats{display:flex;gap:28px;margin-top:4px}
+.w-stat{display:flex;flex-direction:column;align-items:center;gap:3px}
+.w-sv{font-family:var(--fp);font-size:18px;font-weight:700;color:var(--acc)}
+.w-sl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.w-btn{
+  margin-top:6px;padding:15px 44px;background:var(--acc);color:#000;
+  font-family:var(--fh);font-size:18px;letter-spacing:.08em;
+  border-radius:var(--rpill);border:none;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 24px rgba(245,200,66,.4);
+}
+.w-btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 8px 32px rgba(245,200,66,.5)}
+.w-btn:active{transform:scale(.98)}
+.w-divider{height:1px;background:linear-gradient(90deg,transparent,var(--brd2),transparent);width:200px}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:32px;color:var(--t3);font-size:12px;font-style:italic}
+
+/* ── Tweaks ── */
+.tweaks-panel{
+  position:fixed;bottom:88px;right:20px;z-index:300;
+  background:#111827;border:1px solid #374151;border-radius:14px;
+  padding:14px 16px;width:220px;
+  box-shadow:0 20px 60px rgba(0,0,0,.8);
+  display:none;
+}
+.tweaks-panel.open{display:block}
+.tw-title{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6B7280;margin-bottom:12px}
+.tw-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tw-label{font-size:12px;color:#D1D5DB}
+.tw-opts{display:flex;background:#1F2937;border-radius:8px;padding:2px;gap:2px}
+.tw-opt{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:none;color:#6B7280;transition:all .15s;letter-spacing:.02em}
+.tw-opt.on{background:#374151;color:#F9FAFB}
+.tw-fab{
+  position:fixed;bottom:100px;right:20px;z-index:301;
+  width:40px;height:40px;border-radius:50%;
+  background:#1F2937;border:1px solid #374151;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.6);transition:all .15s;
+  font-size:16px;color:#9CA3AF;
+}
+.tw-fab:hover{background:#374151;color:#F9FAFB}
+
+/* ── Scroll fade ── */
+.scrollable{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scrollable::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+
+<!-- Background scene -->
+<div class="bg-scene">
+  <div class="moon">
+    <div class="moon-crater" style="width:18px;height:18px;top:20%;left:60%;"></div>
+    <div class="moon-crater" style="width:10px;height:10px;top:55%;left:25%;"></div>
+    <div class="moon-crater" style="width:8px;height:8px;top:35%;left:40%;"></div>
+  </div>
+  <div class="stars-layer" id="stars"></div>
+  <div class="ocean">
+    <div class="wave" style="--ws:10s;opacity:.7;"></div>
+    <div class="wave wave2" style="--ws:14s;"></div>
+  </div>
+  <!-- Ship SVG silhouette -->
+  <svg class="ship" width="180" height="110" viewBox="0 0 180 110" fill="rgba(10,30,80,0.9)">
+    <path d="M20 90 Q90 70 160 90 L155 100 Q90 85 25 100 Z"/>
+    <path d="M80 90 L78 20 L82 20 Z"/>
+    <path d="M78 20 L78 65 L115 40 Z"/>
+    <path d="M82 22 L82 60 L55 42 Z"/>
+    <path d="M100 90 L98 45 L102 45 Z"/>
+    <path d="M98 45 L98 80 L125 60 Z"/>
+    <path d="M15 95 L25 100 L155 100 L165 95 L165 92 Q90 80 15 92 Z"/>
+    <rect x="70" y="16" width="24" height="4" rx="2"/>
+  </svg>
+</div>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Generate stars -->
+<script>
+(function(){
+  const layer = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random()*2.5+0.5;
+    const d = 2+Math.random()*5;
+    const delay = Math.random()*6;
+    const op1 = .1+Math.random()*.3;
+    const op2 = .6+Math.random()*.4;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*70}%;left:${Math.random()*100}%;--d:${d}s;--delay:${delay}s;--op1:${op1};--op2:${op2}`;
+    layer.appendChild(s);
+  }
+})();
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+// ── Crew colors ──────────────────────────────────────────────────────────────
+const CREW = {
+  'Straw Hat':      {bg:'#1E3A8A',acc:'#60A5FA',label:'Straw Hat'},
+  'Blackbeard':     {bg:'#3B1F5E',acc:'#A78BFA',label:'Blackbeard'},
+  'Beasts':         {bg:'#7F1D1D',acc:'#FCA5A5',label:'Beasts'},
+  'World Govt':     {bg:'#1F2937',acc:'#9CA3AF',label:'World Govt'},
+  'Cross Guild':    {bg:'#78350F',acc:'#FCD34D',label:'Cross Guild'},
+  'Big Mom':        {bg:'#831843',acc:'#F9A8D4',label:'Big Mom'},
+  'Marine':         {bg:'#1E3A5F',acc:'#7DD3FC',label:'Marine'},
+  'Whitebeard':     {bg:'#4C1D95',acc:'#C4B5FD',label:'Whitebeard'},
+  'Warlord':        {bg:'#064E3B',acc:'#6EE7B7',label:'Warlord'},
+  'Kuja':           {bg:'#701A75',acc:'#F0ABFC',label:'Kuja'},
+  'Other':          {bg:'#1F2937',acc:'#9CA3AF',label:'Pirate'},
+};
+
+// ── Stonk data ───────────────────────────────────────────────────────────────
+const STONKS = [
+  {id:'MDL',name:'Monkey D. Luffy',  price:61198, change:61.2,  pct:0.10, h:[61504,61000,61259,61320,61137,61198],crew:'Straw Hat',  fruit:'Hito Hito'},
+  {id:'MDT',name:'Marshall D. Teach',price:77904, change:77.9,  pct:0.10, h:[78294,77668,77982,78060,77826,77904],crew:'Blackbeard', fruit:'Yami Yami'},
+  {id:'KAI',name:'Kaidou',           price:66166, change:54.89, pct:0.08, h:[66555,66000,66222,66333,66111,66166],crew:'Beasts',     fruit:'Uo Uo'},
+  {id:'IMU',name:'Imu',              price:67770, change:68.85, pct:0.10, h:[68111,67666,67888,67999,67701,67770],crew:'World Govt', fruit:'???'},
+  {id:'DMI',name:'Dracule Mihawk',   price:40406, change:17.79, pct:0.04, h:[40666,40333,40488,40511,40388,40406],crew:'Cross Guild',fruit:null},
+  {id:'DDO',name:'Doflamingo',       price:44886, change:31.58, pct:0.07, h:[45111,44777,44999,45000,44855,44886],crew:'Warlord',   fruit:'Ito Ito'},
+  {id:'CKA',name:'Charlotte Katakuri',price:42740,change:39.25, pct:0.09, h:[42911,42611,42799,42888,42701,42740],crew:'Big Mom',   fruit:'Mochi Mochi'},
+  {id:'KUZ',name:'Kuzan',            price:48833, change:48.83, pct:0.10, h:[49077,48684,48881,48930,48784,48833],crew:'Marine',    fruit:'Hie Hie'},
+  {id:'ENE',name:'Edward Newgate',   price:61861, change:-28.1, pct:-0.05,h:[62400,62111,61999,61777,61900,61861],crew:'Whitebeard',fruit:'Gura Gura'},
+  {id:'CRO',name:'Crocodile',        price:21116, change:-17.4, pct:-0.08,h:[21350,21222,21055,21166,21250,21116],crew:'Cross Guild',fruit:'Suna Suna'},
+  {id:'BHA',name:'Boa Hancock',      price:25341, change:-20.47,pct:-0.08,h:[25600,25441,25288,25399,25200,25341],crew:'Kuja',      fruit:'Mero Mero'},
+  {id:'JIN',name:'Jinbe',            price:24890, change:24.0,  pct:0.10, h:[25011,24822,24911,24933,24866,24890],crew:'Straw Hat', fruit:null},
+  {id:'BRK',name:'Brook',            price:22724, change:23.47, pct:0.10, h:[22811,22688,22751,22788,22701,22724],crew:'Straw Hat', fruit:'Yomi Yomi'},
+  {id:'NAM',name:'Nami',             price:3105,  change:-3.11, pct:-0.10,h:[3200,3120,3095,3080,3102,3105],  crew:'Straw Hat', fruit:null},
+  {id:'BUG',name:'Buggy',            price:4596,  change:5.09,  pct:0.11, h:[4611,4588,4601,4608,4591,4596],  crew:'Cross Guild',fruit:'Bara Bara'},
+];
+
+const POPULAR = ['MDL','MDT','KAI','IMU','DMI','DDO'];
+
+const LEADERBOARD = [
+  {u:'BigMomHunter',init:100000,cur:187450},
+  {u:'LuffyMaxi',   init:100000,cur:165200},
+  {u:'ZoroSan99',   init:100000,cur:142800},
+  {u:'NaviGator',   init:100000,cur:98300},
+  {u:'PirateKing',  init:100000,cur:76400},
+];
+
+const BOUNTIES = [
+  {id:'b1',icon:'⚔',title:'First Mate',   desc:'Execute your first trade',      reward:500},
+  {id:'b2',icon:'🗳',title:'Voice of the Sea',desc:'Cast a vote in Community',  reward:300},
+  {id:'b3',icon:'💎',title:'Fleet Captain',desc:'Own 3 or more stonks',         reward:1000},
+  {id:'b4',icon:'🏴‍☠',title:'King of Pirates',desc:'Reach ฿150,000 total assets', reward:2000},
+];
+
+const REPORTS = {
+  MDL: "Gear 5 awakening sent fan engagement to historic highs. Luffy's ¥1.5B bounty confirms blue-chip status. STRONG BUY.",
+  MDT: "Multi-devil-fruit portfolio creates unmatched power upside. Blackbeard expansion strategy entering endgame phase. BULLISH.",
+  KAI: "Wano arc premium correction ongoing. Legendary floor intact despite narrative defeat. HOLD with patience.",
+  DMI: "World's Greatest Swordsman status = perpetual demand floor. Cross Guild formation adds institutional credibility. HOLD.",
+  ENE: "Legacy valuation. Post-Marineford sentimental discount. Historical giant. Long-term collector's asset.",
+};
+
+// ── Berry currency ─────────────────────────────────────────────────────────
+const BERRY = '฿';
+const fmt = v => `${BERRY}${Math.round(v).toLocaleString('en-US')}`;
+const fmtS = v => {
+  if(v>=1000000) return `${BERRY}${(v/1000000).toFixed(1)}M`;
+  if(v>=1000)    return `${BERRY}${(v/1000).toFixed(1)}k`;
+  return `${BERRY}${Math.round(v)}`;
+};
+
+// ── Sparkline ──────────────────────────────────────────────────────────────
+function Spark({data,color,w=52,h=26}){
+  if(!data||data.length<2) return null;
+  const mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||1;
+  const pts=data.map((v,i)=>`${(i/(data.length-1))*w},${h-((v-mn)/rng)*(h-4)-2}`);
+  return <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+    <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"/>
+  </svg>;
+}
+
+// ── Area chart ─────────────────────────────────────────────────────────────
+function AreaChart({data,color,h=76}){
+  if(!data||data.length<2) return null;
+  const w=340,mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||1;
+  const pts=data.map((v,i)=>({x:(i/(data.length-1))*w,y:h-((v-mn)/rng)*(h-6)-3}));
+  const line=pts.map(p=>`${p.x},${p.y}`).join(' ');
+  const area=`0,${h} ${line} ${w},${h}`;
+  const gid=`g${Math.random().toString(36).slice(2,7)}`;
+  return <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} style={{overflow:'visible'}}>
+    <defs>
+      <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={color} stopOpacity="0.28"/>
+        <stop offset="100%" stopColor={color} stopOpacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <polygon points={area} fill={`url(#${gid})`}/>
+    <polyline points={line} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>
+    {pts.slice(-1).map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3.5" fill={color} stroke="rgba(7,9,15,.8)" strokeWidth="1.5"/>)}
+  </svg>;
+}
+
+// ── Avatar ─────────────────────────────────────────────────────────────────
+function Av({stonk,size=40,owned=0}){
+  const cr = CREW[stonk.crew]||CREW.Other;
+  return (
+    <div className="avatar" style={{width:size,height:size,background:`linear-gradient(135deg,${cr.bg},${cr.bg}cc)`,border:`2px solid ${cr.acc}33`}}>
+      <span className="avatar-inner" style={{fontSize:size*.265}}>{stonk.id.slice(0,2)}</span>
+      {owned>0 && <span className="av-owned">×{owned}</span>}
+    </div>
+  );
+}
+
+// ── Crew Badge ─────────────────────────────────────────────────────────────
+function CrewBadge({crew}){
+  const cr=CREW[crew]||CREW.Other;
+  return <span className="crew-badge" style={{color:cr.acc,borderColor:`${cr.acc}33`,background:`${cr.bg}88`}}>{cr.label}</span>;
+}
+
+// ── Icons (SVG) ────────────────────────────────────────────────────────────
+const IcMarket = () => <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+const IcComm   = () => <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+const IcBook   = () => <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>;
+const IcSearch = () => <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>;
+const IcX      = () => <svg viewBox="0 0 24 24" style={{stroke:'currentColor',strokeWidth:2.5,strokeLinecap:'round',fill:'none',width:12,height:12}}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+const IcHeart  = ({f}) => <svg width="14" height="14" viewBox="0 0 24 24" fill={f?'currentColor':'none'} stroke="currentColor" strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>;
+
+// ── Detail Sheet ───────────────────────────────────────────────────────────
+function Detail({stonk,portfolio,onTrade,onClose,onFav,isFav}){
+  const [ba,setBa]=useState(0);
+  const [sa,setSa]=useState(0);
+  const held = portfolio.holdings.find(h=>h.id===stonk.id)?.shares||0;
+  const maxBuy = Math.min(Math.floor(portfolio.cash/stonk.price),10-held);
+  const isPos = stonk.change>=0;
+  const cc = isPos ? '#22C55E' : '#F43F5E';
+
+  const doTrade = (amt,type) => {
+    onTrade(stonk.id,amt,type);
+    if(type==='BUY') setBa(0); else setSa(0);
+  };
+
+  const report = REPORTS[stonk.id]||`${stonk.name} (${stonk.crew}) shows ${isPos?'bullish':'bearish'} momentum. Community sentiment ${isPos?'positive':'cautious'}. Monitor chapter releases for volatility triggers.`;
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet" onClick={e=>e.stopPropagation()}>
+        <div className="handle"/>
+
+        <div className="sheet-head">
+          <Av stonk={stonk} size={46} owned={held}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontWeight:800,fontSize:15,color:'var(--t1)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{stonk.name}</div>
+            <div style={{display:'flex',alignItems:'center',gap:6,marginTop:3}}>
+              <span style={{fontFamily:'var(--fp)',fontSize:9,color:'var(--t3)',letterSpacing:'.05em'}}>{stonk.id}</span>
+              <CrewBadge crew={stonk.crew}/>
+              {stonk.fruit && <span style={{fontSize:8,color:'var(--t3)',fontStyle:'italic'}}>🍎 {stonk.fruit}</span>}
+            </div>
+          </div>
+          <button className="fav on" style={{color:isFav?'var(--bear)':'var(--t3)'}} onClick={onFav}><IcHeart f={isFav}/></button>
+          <button className="close-x" onClick={onClose}><IcX/></button>
+        </div>
+
+        <div className="sheet-pad">
+          {/* Price + chart */}
+          <div>
+            <div style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:8}}>
+              <span style={{fontFamily:'var(--fp)',fontSize:24,fontWeight:700,color:'var(--t1)'}}>{fmt(stonk.price)}</span>
+              <span style={{fontFamily:'var(--fp)',fontSize:12,fontWeight:700,color:cc}}>
+                {isPos?'▲':'▼'} {fmt(Math.abs(stonk.change))} ({Math.abs(stonk.pct).toFixed(2)}%)
+              </span>
+            </div>
+            <AreaChart data={stonk.h} color={cc} h={76}/>
+          </div>
+
+          {/* Stats */}
+          <div className="stats-row">
+            <div className="stat-chip">
+              <div className="stat-lbl">Holding</div>
+              <div className="stat-val">{held} shares</div>
+            </div>
+            <div className="stat-chip">
+              <div className="stat-lbl">Value</div>
+              <div className="stat-val">{fmtS(held*stonk.price)}</div>
+            </div>
+            <div className="stat-chip">
+              <div className="stat-lbl">Cash</div>
+              <div className="stat-val">{fmtS(portfolio.cash)}</div>
+            </div>
+          </div>
+
+          {/* Trade */}
+          <div className="trade-row">
+            <div className="trade-box">
+              <div className="trade-lbl">Buy · max {maxBuy}</div>
+              <div className="trade-ctrl">
+                <button className="adj" disabled={ba<=0} onClick={()=>setBa(v=>Math.max(0,v-1))}>−</button>
+                <span className="adj-count">{ba}</span>
+                <button className="adj" disabled={ba>=maxBuy} onClick={()=>setBa(v=>Math.min(maxBuy,v+1))}>+</button>
+                <button className="exec buy-btn" disabled={ba===0} onClick={()=>doTrade(ba,'BUY')}>BUY</button>
+              </div>
+            </div>
+            <div className="trade-box">
+              <div className="trade-lbl">Sell · have {held}</div>
+              <div className="trade-ctrl">
+                <button className="adj" disabled={sa<=0} onClick={()=>setSa(v=>Math.max(0,v-1))}>−</button>
+                <span className="adj-count">{sa}</span>
+                <button className="adj" disabled={sa>=held} onClick={()=>setSa(v=>Math.min(held,v+1))}>+</button>
+                <button className="exec sel-btn" disabled={sa===0||held===0} onClick={()=>doTrade(sa,'SELL')}>SELL</button>
+              </div>
+            </div>
+          </div>
+
+          {/* Analyst */}
+          <div>
+            <div className="report-head">🏴‍☠ Fandom Analyst Report</div>
+            <div className="report">{report}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Market View ────────────────────────────────────────────────────────────
+function MarketView({stonks,portfolio,onTrade,favorites,onFav}){
+  const [search,setSearch]=useState('');
+  const [tab,setTab]=useState('popular');
+  const [sel,setSel]=useState(null);
+
+  const list=useMemo(()=>{
+    let s=tab==='popular'?stonks.filter(x=>POPULAR.includes(x.id)):tab==='favs'?stonks.filter(x=>favorites.includes(x.id)):stonks;
+    if(search) s=s.filter(x=>x.name.toLowerCase().includes(search.toLowerCase())||x.id.includes(search.toUpperCase()));
+    return s;
+  },[stonks,tab,search,favorites]);
+
+  return (
+    <div style={{position:'relative',height:'100%',display:'flex',flexDirection:'column'}}>
+      {/* Ticker tape */}
+      <div className="ticker">
+        <div className="ticker-track">
+          {[...stonks,...stonks].map((s,i)=>(
+            <div key={i} className="tick">
+              <span className="tid">{s.id}</span>
+              <span>{fmtS(s.price)}</span>
+              <span className={s.change>=0?'t-up':'t-dn'}>{s.change>=0?'▲':'▼'}{Math.abs(s.pct).toFixed(2)}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="scrollable">
+        <div className="main-pad">
+          <div>
+            <div className="view-title">Grand Line Market</div>
+            <div className="view-sub">Trade stonks of the world's most wanted pirates.</div>
+          </div>
+
+          <div className="searchbar">
+            <IcSearch/>
+            <input placeholder="Search by name or ticker…" value={search} onChange={e=>setSearch(e.target.value)}/>
+          </div>
+
+          <div className="tabbar">
+            {[['popular','⭐ Popular'],['all','All'],['favs','♥ Favorites']].map(([v,l])=>(
+              <button key={v} className={tab===v?'on':''} onClick={()=>setTab(v)}>{l}</button>
+            ))}
+          </div>
+
+          <div style={{display:'flex',flexDirection:'column',gap:6}}>
+            {list.map(s=>{
+              const owned=portfolio.holdings.find(h=>h.id===s.id)?.shares||0;
+              const isPos=s.change>=0;
+              const isFav=favorites.includes(s.id);
+              const cr=CREW[s.crew]||CREW.Other;
+              return (
+                <div key={s.id} className="srow" onClick={()=>setSel(s)}>
+                  <Av stonk={s} size={40} owned={owned}/>
+                  <div className="srow-info">
+                    <div className="srow-name">{s.name}</div>
+                    <div className="srow-meta">
+                      <span className="srow-id">{s.id}</span>
+                      <CrewBadge crew={s.crew}/>
+                      {s.fruit&&<span style={{fontSize:8,color:'var(--t3)'}}>🍎</span>}
+                    </div>
+                  </div>
+                  <Spark data={s.h} color={isPos?'#22C55E':'#F43F5E'}/>
+                  <div className="srow-right">
+                    <div className="srow-price">{fmtS(s.price)}</div>
+                    <div className={`srow-chg ${isPos?'up':'dn'}`}>{isPos?'▲':'▼'}{Math.abs(s.pct).toFixed(2)}%</div>
+                  </div>
+                  <button className={`fav${isFav?' on':''}`} onClick={e=>{e.stopPropagation();onFav(s.id);}}>
+                    <IcHeart f={isFav}/>
+                  </button>
+                </div>
+              );
+            })}
+            {list.length===0 && <div className="empty">No characters found.</div>}
+          </div>
+        </div>
+      </div>
+
+      {sel&&<Detail stonk={sel} portfolio={portfolio} onTrade={onTrade} onClose={()=>setSel(null)} onFav={()=>onFav(sel.id)} isFav={favorites.includes(sel.id)}/>}
+    </div>
+  );
+}
+
+// ── Community View ─────────────────────────────────────────────────────────
+function CommunityView({stonks,votes,onVote}){
+  const votable=stonks.filter(s=>['MDL','MDT','CKA','CRO','BHA'].includes(s.id));
+  const ranked=[...LEADERBOARD].sort((a,b)=>b.cur-a.cur);
+
+  return (
+    <div className="scrollable">
+      <div className="main-pad">
+        <div>
+          <div className="view-title">Community Hub</div>
+          <div className="view-sub">Vote to influence next chapter's market prices.</div>
+        </div>
+
+        <div className="chapter-card">
+          <div className="chapter-label">☆ Latest Chapter</div>
+          <div className="chapter-text">The Cross Guild's influence rises as bounties on Marines shake the Grand Line. Straw Hats depart Egghead Island toward Elbaf. Ancient secrets near revelation — pirate stocks surging!</div>
+        </div>
+
+        <div>
+          <div className="sec-head">⚡ Live Voting</div>
+          {votable.map(s=>{
+            const mv=votes[s.id];
+            return (
+              <div key={s.id} className="vote-card">
+                <div className="vote-char">
+                  <Av stonk={s} size={34}/>
+                  <div>
+                    <div className="vote-char-name">{s.name}</div>
+                    <div className="vote-char-crew">{s.crew}</div>
+                  </div>
+                </div>
+                <div className="vote-opts">
+                  {[{v:-6,l:'Bearish',cls:'bear-s'},{v:1,l:'Steady',cls:'neu-s'},{v:8,l:'Bullish',cls:'bull-s'}].map(o=>(
+                    <div key={o.v} className={`vopt${mv===o.v?' '+o.cls:''}`} onClick={()=>onVote(s.id,o.v)}>
+                      <div className="vl">{o.l}</div>
+                      <div className="vv">{o.v>0?'+':''}{o.v}%</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div>
+          <div className="sec-head">🏆 Top Traders</div>
+          {ranked.slice(0,5).map((t,i)=>{
+            const g=((t.cur-t.init)/t.init*100);
+            return (
+              <div key={t.u} className="leader-row">
+                <div className={`rank ${['r1','r2','r3','rn','rn'][i]}`}>{i+1}</div>
+                <div style={{flex:1}}>
+                  <div className="leader-name">{t.u}</div>
+                  <div className="leader-sub">{fmt(t.cur)}</div>
+                </div>
+                <div className={`leader-pct ${g>=0?'up':'dn'}`}>{g>=0?'+':''}{g.toFixed(1)}%</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Logbook View ───────────────────────────────────────────────────────────
+function LogbookView({stonks,portfolio,onTrade,favorites,onFav,bountyState,onClaim}){
+  const [sel,setSel]=useState(null);
+  const owned=portfolio.holdings.map(h=>{
+    const s=stonks.find(x=>x.id===h.id);
+    return s?{...s,shares:h.shares}:null;
+  }).filter(Boolean);
+  const portVal=owned.reduce((a,s)=>a+s.price*s.shares,0);
+  const total=portfolio.cash+portVal;
+
+  return (
+    <div style={{position:'relative',height:'100%',display:'flex',flexDirection:'column'}}>
+      <div className="scrollable">
+        <div className="main-pad">
+          <div>
+            <div className="view-title">Logbook</div>
+            <div className="view-sub">Your treasure and active bounty missions.</div>
+          </div>
+
+          <div className="portfolio-banner">
+            <div>
+              <div className="pb-label">Total Assets</div>
+              <div className="pb-val">{fmt(total)}</div>
+            </div>
+            <div style={{textAlign:'right'}}>
+              <div className="pb-label">Cash</div>
+              <div className="pb-val">{fmt(portfolio.cash)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div className="sec-head">💰 My Treasure</div>
+            {owned.length===0
+              ? <div className="empty">Your chest is empty. Visit the Market!</div>
+              : owned.map(s=>(
+                  <div key={s.id} className="hold-row" onClick={()=>setSel(s)}>
+                    <Av stonk={s} size={36}/>
+                    <div style={{flex:1}}>
+                      <div style={{fontSize:13,fontWeight:700,color:'var(--t1)'}}>{s.name}</div>
+                      <div style={{display:'flex',gap:6,alignItems:'center',marginTop:2}}>
+                        <span className="hold-shares">{s.shares} shares</span>
+                        <span style={{fontFamily:'var(--fp)',fontSize:10,color:'var(--t2)'}}>{fmt(s.price*s.shares)}</span>
+                      </div>
+                    </div>
+                    <div className={`srow-chg ${s.change>=0?'up':'dn'}`} style={{fontSize:11}}>
+                      {s.change>=0?'▲':'▼'}{Math.abs(s.pct).toFixed(2)}%
+                    </div>
+                  </div>
+              ))
+            }
+          </div>
+
+          <div>
+            <div className="sec-head">📜 Bounty Missions</div>
+            {BOUNTIES.map(b=>{
+              const st=bountyState[b.id]||{done:false,claimed:false};
+              const ready=st.done&&!st.claimed;
+              return (
+                <div key={b.id} className={`bounty-row${ready?' claimable':''}`}>
+                  <div className="bounty-icon">{b.icon}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div className="bounty-title">{b.title}</div>
+                    <div className="bounty-desc">{b.desc}</div>
+                  </div>
+                  {ready
+                    ? <button className="claim-btn" onClick={()=>onClaim(b.id)}>Claim {fmt(b.reward)}</button>
+                    : st.claimed
+                      ? <span className="bounty-done">✓ Claimed</span>
+                      : <span className="bounty-reward">{fmt(b.reward)}</span>
+                  }
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {sel&&<Detail stonk={sel} portfolio={portfolio} onTrade={onTrade} onClose={()=>setSel(null)} onFav={()=>onFav(sel.id)} isFav={favorites.includes(sel.id)}/>}
+    </div>
+  );
+}
+
+// ── Welcome Screen ─────────────────────────────────────────────────────────
+function Welcome({onEnter}){
+  return (
+    <div className="welcome">
+      <div className="w-jolly">☠️</div>
+      <div className="w-title">Stonkx Piece</div>
+      <div className="w-divider"/>
+      <div className="w-sub">Trade legendary pirates. Vote on chapters. Claim your bounty. Become King of the Market.</div>
+      <div className="w-stats">
+        <div className="w-stat"><div className="w-sv">150+</div><div className="w-sl">Stonks</div></div>
+        <div className="w-stat"><div className="w-sv">{BERRY}100k</div><div className="w-sl">Starting</div></div>
+        <div className="w-stat"><div className="w-sv">Live</div><div className="w-sl">Voting</div></div>
+      </div>
+      <button className="w-btn" onClick={onEnter}>Set Sail ⚓</button>
+    </div>
+  );
+}
+
+// ── App Shell ──────────────────────────────────────────────────────────────
+function App(){
+  const [entered, setEntered] = useState(false);
+  const [view, setView] = useState('market');
+  const [favorites, setFavorites] = useState(['MDL','DMI']);
+  const [portfolio, setPortfolio] = useState({cash:100000, holdings:[]});
+  const [votes, setVotes] = useState({});
+  const [bountyState, setBountyState] = useState({});
+
+  const portVal = portfolio.holdings.reduce((a,h)=>{
+    const s=STONKS.find(x=>x.id===h.id);
+    return a+(s?s.price*h.shares:0);
+  },0);
+  const total = portfolio.cash+portVal;
+
+  const onTrade = useCallback((id,amt,type)=>{
+    const s=STONKS.find(x=>x.id===id); if(!s) return;
+    const cost=s.price*amt;
+    setPortfolio(p=>{
+      if(type==='BUY'){
+        if(p.cash<cost) return p;
+        const h=p.holdings.find(x=>x.id===id);
+        return {cash:p.cash-cost, holdings:h?p.holdings.map(x=>x.id===id?{...x,shares:x.shares+amt}:x):[...p.holdings,{id,shares:amt}]};
+      } else {
+        const h=p.holdings.find(x=>x.id===id);
+        if(!h||h.shares<amt) return p;
+        return {cash:p.cash+cost, holdings:p.holdings.map(x=>x.id===id?{...x,shares:x.shares-amt}:x).filter(x=>x.shares>0)};
+      }
+    });
+    setBountyState(b=>({...b,b1:{done:true,claimed:b.b1?.claimed||false}}));
+  },[]);
+
+  const onVote = useCallback((id,v)=>{
+    setVotes(p=>({...p,[id]:p[id]===v?null:v}));
+    setBountyState(b=>({...b,b2:{done:true,claimed:b.b2?.claimed||false}}));
+  },[]);
+
+  const onClaim = useCallback((bid)=>{
+    const b=BOUNTIES.find(x=>x.id===bid); if(!b) return;
+    setPortfolio(p=>({...p,cash:p.cash+b.reward}));
+    setBountyState(st=>({...st,[bid]:{done:true,claimed:true}}));
+  },[]);
+
+  const onFav = useCallback((id)=>{
+    setFavorites(f=>f.includes(id)?f.filter(x=>x!==id):[...f,id]);
+  },[]);
+
+  useEffect(()=>{
+    setBountyState(b=>{
+      const n={...b};
+      if(portfolio.holdings.length>=3) n.b3={done:true,claimed:b.b3?.claimed||false};
+      if(total>=150000) n.b4={done:true,claimed:b.b4?.claimed||false};
+      return n;
+    });
+  },[portfolio,total]);
+
+  const hasRewards = Object.values(bountyState).some(v=>v.done&&!v.claimed);
+
+  const navs=[
+    {id:'market',   label:'Market',    Ic:IcMarket},
+    {id:'community',label:'Community', Ic:IcComm},
+    {id:'logbook',  label:'Logbook',   Ic:IcBook, notif:hasRewards},
+  ];
+
+  return (
+    <div className="phone">
+      {!entered ? <Welcome onEnter={()=>setEntered(true)}/> : <>
+        {/* Header */}
+        <div className="hdr">
+          <div className="hdr-brand">
+            <div className="hdr-title">Stonkx Piece</div>
+            <div className="hdr-subtitle">GRAND LINE EXCHANGE  ·  LIVE</div>
+          </div>
+          <div className="hdr-bal-group">
+            <div className="hdr-bal">
+              <div className="hdr-bal-lbl">Cash</div>
+              <div className="hdr-bal-val">{fmtS(portfolio.cash)}</div>
+            </div>
+            <div className="hdr-bal highlight">
+              <div className="hdr-bal-lbl">Total</div>
+              <div className="hdr-bal-val">{fmtS(total)}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Main content */}
+        <div className="main">
+          {view==='market'    && <MarketView    stonks={STONKS} portfolio={portfolio} onTrade={onTrade} favorites={favorites} onFav={onFav}/>}
+          {view==='community' && <CommunityView stonks={STONKS} votes={votes} onVote={onVote}/>}
+          {view==='logbook'   && <LogbookView   stonks={STONKS} portfolio={portfolio} onTrade={onTrade} favorites={favorites} onFav={onFav} bountyState={bountyState} onClaim={onClaim}/>}
+        </div>
+
+        {/* Bottom nav */}
+        <div className="bnav">
+          {navs.map(({id,label,Ic,notif})=>(
+            <button key={id} className={`nb${view===id?' active':''}`} onClick={()=>setView(id)}>
+              <Ic/>
+              <span className="nb-lbl">{label}</span>
+              {notif && <span className="nb-dot"/>}
+            </button>
+          ))}
+        </div>
+      </>}
+    </div>
+  );
+}
+
+// ── Tweaks ─────────────────────────────────────────────────────────────────
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "gold",
+  "density": "comfortable",
+  "showFruit": true
+}/*EDITMODE-END*/;
+
+function Tweaks(){
+  const [open,setOpen]=useState(false);
+  const [vals,setVals]=useState(TWEAK_DEFAULTS);
+
+  useEffect(()=>{
+    const h=({data})=>{
+      if(data?.type==='__activate_edit_mode')   setOpen(true);
+      if(data?.type==='__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message',h);
+    window.parent.postMessage({type:'__edit_mode_available'},'*');
+    return()=>window.removeEventListener('message',h);
+  },[]);
+
+  const set=(k,v)=>{
+    const next={...vals,[k]:v};
+    setVals(next);
+    // Apply accent color
+    const colors={gold:'#F5C842',marine:'#38BDF8',crimson:'#F43F5E'};
+    document.documentElement.style.setProperty('--acc',colors[next.accentColor]||colors.gold);
+    document.documentElement.style.setProperty('--acc2',colors[next.accentColor]||colors.gold);
+    window.parent.postMessage({type:'__edit_mode_set_keys',edits:next},'*');
+  };
+
+  return(
+    <>
+      <button className="tw-fab" onClick={()=>setOpen(o=>!o)}>⚙</button>
+      <div className={`tweaks-panel${open?' open':''}`}>
+        <div className="tw-title">Tweaks</div>
+        <div className="tw-row">
+          <span className="tw-label">Accent</span>
+          <div className="tw-opts">
+            {['gold','marine','crimson'].map(c=>(
+              <button key={c} className={`tw-opt${vals.accentColor===c?' on':''}`} onClick={()=>set('accentColor',c)}>
+                {c[0].toUpperCase()+c.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="tw-row">
+          <span className="tw-label">Density</span>
+          <div className="tw-opts">
+            {['compact','comfortable'].map(d=>(
+              <button key={d} className={`tw-opt${vals.density===d?' on':''}`} onClick={()=>set('density',d)}>
+                {d[0].toUpperCase()+d.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div style={{height:1,background:'#374151',margin:'8px 0'}}/>
+        <div style={{fontSize:10,color:'#4B5563',lineHeight:1.5}}>
+          Accent color syncs across all UI<br/>elements instantly.
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── Root ───────────────────────────────────────────────────────────────────
+function Root(){
+  return(
+    <div className="stage">
+      <App/>
+      <Tweaks/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+</script>
+</body>
+</html>
